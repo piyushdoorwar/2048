@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Twofold</string>
+    <string name="wordmark" translatable="false">Twofold</string>
+
+    <string name="label_score">Score</string>
+    <string name="label_best">Best</string>
+
+    <string name="action_new_game">New game</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_sound">Sound</string>
+    <string name="action_rules">Rules</string>
+    <string name="sound_volume">Sound %1$d%%</string>
+    <string name="sound_slider">Sound volume</string>
+
+    <string name="toast_no_move">No move that way</string>
+
+    <string name="win_title">You made 2048</string>
+    <string name="win_text">Keep going for a higher score, or start fresh.</string>
+    <string name="win_keep_playing">Keep playing</string>
+
+    <string name="over_title">No more moves</string>
+    <string name="over_text">Final score: %1$d</string>
+    <string name="over_try_again">Try again</string>
+    <string name="over_close">Close</string>
+
+    <string name="confirm_title">Start a new game?</string>
+    <string name="confirm_text">You\'ll lose your current progress.</string>
+    <string name="confirm_cancel">Cancel</string>
+
+    <string name="help_title">How to play</string>
+    <string name="help_rules">Swipe to slide every tile.\n\nTwo tiles with the same number merge into one.\n\nA new tile appears after each move.\n\nMake a 2048 tile to win, then keep going.\n\nTwofold is based on 2048 by Gabriele Cirulli.</string>
+    <string name="help_done">Got it</string>
+
+    <string name="a11y_board_score">Score %1$d</string>
+    <string name="a11y_board_row">Row %1$d</string>
+    <string name="a11y_board_empty">empty</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
+    <string name="a11y_move_left">Move left</string>
+    <string name="a11y_move_right">Move right</string>
+</resources>

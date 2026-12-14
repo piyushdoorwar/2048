@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# RL-06: run once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+python3 scripts/public_guard.py --staged

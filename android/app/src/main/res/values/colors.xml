@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mirrors of DESIGN.md tokens for XML themes and the launcher icon only. Compose code uses
+     ui/theme tokens. -->
+<resources>
+    <color name="background">#FF0D0D0D</color>
+    <color name="icon_tile_accent">#FF6C63FF</color>
+    <color name="icon_tile_accent2">#FF00D9FF</color>
+    <color name="icon_tile_yellow">#FFFFD93D</color>
+</resources>

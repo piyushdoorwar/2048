@@ -1,0 +1,78 @@
+# RL-02: every push and pull request. Android builds run here because they need Google's
+# Maven repository, which CI can reach.
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Guard, tests, lint and app checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Public guard (full history)
+        run: python3 scripts/public_guard.py --history
+      - name: App check script tests
+        run: python3 scripts/test_check_apk.py
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Engine tests, app unit tests and lint
+        working-directory: android
+        run: ./gradlew --no-daemon --console=plain :game:test :app:testDebugUnitTest :app:lintDebug
+      - name: Debug APK and unsigned release bundle
+        working-directory: android
+        run: ./gradlew --no-daemon --console=plain :app:assembleDebug :app:bundleRelease
+      - name: Permissions, target SDK, no WebView, bundle size (NF-01, NF-02, NF-04, NF-05)
+        run: |
+          python3 scripts/check_apk.py \
+            --apk android/app/build/outputs/apk/debug/app-debug.apk \
+            --aab android/app/build/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reports
+          path: |
+            android/game/build/reports/tests/
+            android/app/build/reports/lint-results-debug.html
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: twofold-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+  graphics:
+    name: Store graphics (PL-07)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render the icon and feature graphic
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          mkdir -p store/graphics/out
+          rsvg-convert -w 512 -h 512 store/graphics/icon.svg -o store/graphics/out/icon-512.png
+          rsvg-convert -w 1024 -h 500 store/graphics/feature-graphic.svg -o store/graphics/out/feature-graphic-1024x500.png
+          file store/graphics/out/*.png
+      - uses: actions/upload-artifact@v7
+        with:
+          name: play-store-graphics
+          path: store/graphics/out/
+          if-no-files-found: error
+          retention-days: 30
