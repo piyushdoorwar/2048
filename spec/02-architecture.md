@@ -29,7 +29,7 @@ nothing is ever loaded from the web.
 | `:game` `game` | `GameEngine` (new game, move, spawn, undo snapshot, win and game-over detection), `Hints`, `Swipe` classifier | GM-01..GM-12, IN-01, NF-07 |
 | `:game` `game` | `StateCodec`: versioned text encoding of the current game | PS-01, PS-04 |
 | `:game` `game` | `BoardDescription`: spoken summary of the board | A11Y-01 |
-| `:game` `sound` | `ToneSynth` (oscillators and envelope to 16-bit PCM), `Wav` encoder, `SoundBank` (the web sound table), `SoundCues` (which sounds a move triggers, with delays) | AU-01 |
+| `:game` `sound` | `ToneSynth` (oscillators and envelope to 16-bit PCM), `Wav` encoder, `GameSound` (the web sound table), `SoundCues` (which sounds a move triggers, with delays) | AU-01 |
 | `:app` `data` | `GameStore`: Jetpack DataStore Preferences for game state, best score, volume | PS-01..PS-05 |
 | `:app` `audio` | `SoundPlayer`: renders every sound to WAV in the cache folder once, plays through `SoundPool` with game audio attributes, no audio focus | AU-01..AU-04 |
 | `:app` `ui` | `GameViewModel` (single `StateFlow` of `GameUiState`, hint timer, persistence calls), `GameScreen`, `BoardView`, dialogs | UI-*, IN-*, GM-10, GM-11, A11Y-* |

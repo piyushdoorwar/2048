@@ -32,3 +32,8 @@ Newest last. Each entry: what was decided, why, and what it affects.
   in the writing session (D-05), new Android work is pushed to a temporary branch first; once
   CI is green the same commits are fast-forwarded onto `main` and the branch is deleted, so
   `main` only receives green commits.
+
+## D-10 Short toolbar labels (2026-12-14)
+Four buttons share one row on a 360 dp phone. "How to play" does not fit beside the others at
+the default font size, so the button says "Rules" and opens the How to play dialog. Each label
+stays a single word or two so larger system fonts wrap instead of clipping (A11Y-03, A11Y-04).

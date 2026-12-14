@@ -33,7 +33,8 @@ Criteria marked *(test)* have a JVM unit test named with the ID.
   level deep: after an undo, after a new game and after restoring a saved game it is
   unavailable until the next valid move. *(test)*
 - **GM-10** New game asks for confirmation ("You'll lose your current progress.") when the
-  score is above 0 or there are more than two tiles; otherwise it starts at once.
+  score is above 0 or there are more than two tiles; otherwise it starts at once. *(test for
+  when to ask)*
 - **GM-11** After 4 seconds without input, tiles that can merge with a neighbour show a
   subtle hint pointing toward that neighbour. Any input hides the hints and restarts the
   timer. *(test for which tiles get a hint)*
@@ -41,8 +42,8 @@ Criteria marked *(test)* have a JVM unit test named with the ID.
 
 ## Screen and look (UI)
 
-- **UI-01** One screen, top to bottom: wordmark, Score and Best, a toolbar (New game,
-  Sound, How to play, Undo), a short status line for toasts, and the board.
+- **UI-01** One screen, top to bottom: wordmark, Score and Best, a toolbar (New game, Undo,
+  Sound, Rules; Rules opens How to play), a short status line for toasts, and the board.
 - **UI-02** Dark look from [DESIGN.md](../DESIGN.md) tokens only; no colour is hard-coded in a
   composable. Tile colours use the app's own ramp (D-03), not the classic 2048 palette.
 - **UI-03** Tiles slide to their new cell (about 110 ms), new tiles scale in, merged tiles
