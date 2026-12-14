@@ -23,8 +23,20 @@ APPROVED_BINARY = {
     'icons/android/android-launchericon-512-512.png': '50dc811a804986583e07773778375cef8c0d94e05c93b0e29a8463c223775310',
 }
 
-# Earlier versions of approved binaries that stay valid in history only.
-HISTORICAL_BINARY = {}
+
+
+def _load_history():
+    """Binaries that exist only in earlier commits, pinned by SHA-256 (path -> set of digests)."""
+    pinned = {}
+    for line in (ROOT / 'scripts' / 'public_guard_history.txt').read_text().splitlines():
+        if line.strip() and not line.startswith('#'):
+            digest, path = line.split(None, 1)
+            pinned.setdefault(path.strip(), set()).add(digest)
+    return pinned
+
+
+# Earlier binaries that stay valid in history only.
+HISTORICAL_BINARY = _load_history()
 
 PRIVATE_PATH = re.compile(
     r'(^|/)(build|captures|\.gradle|\.kotlin|\.idea)(/|$)'
@@ -55,9 +67,11 @@ def problems(path, data, history=False):
     reasons = []
     if PRIVATE_PATH.search(path):
         reasons.append('private or generated path')
+    digest = hashlib.sha256(data).hexdigest()
+    if history and digest in HISTORICAL_BINARY.get(path, ()):
+        return reasons
     if path in APPROVED_BINARY:
-        digest = hashlib.sha256(data).hexdigest()
-        if digest != APPROVED_BINARY[path] and not (history and digest == HISTORICAL_BINARY.get(path)):
+        if digest != APPROVED_BINARY[path]:
             reasons.append('approved binary changed: verify provenance, then update its checksum')
         return reasons
     if path.lower().endswith(MEDIA):
