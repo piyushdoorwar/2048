@@ -4,6 +4,17 @@ A modern, premium redesign of the classic 2048 game with a stunning dark theme a
 
 ![2048 Premium Edition](https://img.shields.io/badge/2048-Premium%20Edition-6C63FF?style=for-the-badge)
 
+## Android app: Twofold
+
+`android/` holds **Twofold**, a native Android version of this game (Kotlin and Jetpack
+Compose, no WebView), made for Google Play. Twofold is based on 2048 by Gabriele Cirulli.
+
+- Spec (BMAD: brief, PRD, architecture, stories): [spec/README.md](spec/README.md)
+- Agent and contributor rules: [CLAUDE.md](CLAUDE.md)
+- CI builds, tests and checks every push; a `vX.Y.Z` tag on `main` builds the signed upload
+  bundle ([spec/04-release-and-play.md](spec/04-release-and-play.md)).
+- Play Console answers and listing: [store/](store/)
+
 ## 🎮 Play Now
 
 Experience the classic 2048 puzzle game with a stunning dark theme and premium design aesthetics.
