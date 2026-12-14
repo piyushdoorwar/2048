@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <!-- PL-07: feature graphic. Text is outlined by the renderer's default sans font. -->
+  <rect width="1024" height="500" fill="#0D0D0D"/>
+  <g transform="translate(96 130)">
+    <path fill="#6C63FF" d="M24 0 h64 a24 24 0 0 1 24 24 v64 a24 24 0 0 1 -24 24 h-64 a24 24 0 0 1 -24 -24 v-64 a24 24 0 0 1 24 -24 z"/>
+    <path fill="#00D9FF" d="M152 0 h64 a24 24 0 0 1 24 24 v64 a24 24 0 0 1 -24 24 h-64 a24 24 0 0 1 -24 -24 v-64 a24 24 0 0 1 24 -24 z"/>
+    <path fill="#00D9FF" d="M24 128 h64 a24 24 0 0 1 24 24 v64 a24 24 0 0 1 -24 24 h-64 a24 24 0 0 1 -24 -24 v-64 a24 24 0 0 1 24 -24 z"/>
+    <path fill="#FFD93D" d="M152 128 h64 a24 24 0 0 1 24 24 v64 a24 24 0 0 1 -24 24 h-64 a24 24 0 0 1 -24 -24 v-64 a24 24 0 0 1 24 -24 z"/>
+  </g>
+  <text x="420" y="240" fill="#FFFFFF" font-family="DejaVu Sans, Arial, sans-serif" font-size="96" font-weight="800" letter-spacing="-2">Twofold</text>
+  <text x="424" y="300" fill="#A0A0A0" font-family="DejaVu Sans, Arial, sans-serif" font-size="32">Slide, merge, reach 2048.</text>
+</svg>
