@@ -1,0 +1,34 @@
+# Decisions
+
+Newest last. Each entry: what was decided, why, and what it affects.
+
+- **D-01 (2026-12-14) Native Kotlin and Compose, no web content in the app.** Piyush asked
+  for a proper Android app with no web pages loaded inside it, like a browser. That rules out
+  a WebView shell, a Trusted Web Activity and Capacitor. The game is rebuilt natively with the
+  web version as the rules reference. Affects 02 and every story.
+- **D-02 (2026-12-14) Android build lives in `/android`; the web game stays at the root.**
+  The web game is published by GitHub Pages from this repo, so moving its files would change
+  the live site. Separate folders keep both builds independent.
+- **D-03 (2026-12-14) Own name, package, icon and tile palette.** Play has many 2048 apps and
+  flags look-alikes. Working name "Twofold", package `com.piyushdoorwar.twofold`, an icon of
+  four tiles in the app's accent colours, and a tile ramp built from the app's purple, cyan
+  and yellow accents instead of the classic palette. Credit to Gabriele Cirulli's 2048 stays
+  in the app, the listing and the README. Name and package await Piyush's confirmation (Q-01).
+- **D-04 (2026-12-14) Pure Kotlin `:game` module.** Rules, saved-state encoding and sound
+  synthesis need no Android APIs. A separate JVM module makes that a build rule and lets the
+  tests run without the Android SDK.
+- **D-05 (2026-12-14) CI is the Android build check.** The cloud sessions that write this
+  code cannot download the Android SDK, so Android compilation, lint and packaging are
+  verified in GitHub Actions; `:game` tests also run locally.
+- **D-06 (2026-12-14) Android backup off.** The only data is a best score and a game in
+  progress. Keeping it on the device makes the data safety answers simple and true.
+  Revisit if players ask to keep their best score across phones.
+- **D-07 (2026-12-14) Target audience 13+ for the first release.** Avoids Families policy
+  review while learning the Play process. The game itself suits all ages.
+- **D-08 (2026-12-14) Sounds through SoundPool from synthesised WAV files.** SoundPool mixes
+  overlapping short sounds with low latency and never takes audio focus; synthesis keeps the
+  web game's sounds without shipping audio assets.
+- **D-09 (2026-12-14) A short-lived CI branch before `main`.** Because Android cannot be built
+  in the writing session (D-05), new Android work is pushed to a temporary branch first; once
+  CI is green the same commits are fast-forwarded onto `main` and the branch is deleted, so
+  `main` only receives green commits.
