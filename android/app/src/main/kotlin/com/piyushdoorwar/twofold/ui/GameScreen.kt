@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.piyushdoorwar.twofold.R
+import com.piyushdoorwar.twofold.game.Board
 import com.piyushdoorwar.twofold.game.BoardDescription
 import com.piyushdoorwar.twofold.game.Direction
 import com.piyushdoorwar.twofold.ui.theme.Tokens
@@ -62,7 +63,6 @@ import com.piyushdoorwar.twofold.ui.theme.TwofoldType
 fun GameScreen(viewModel: GameViewModel) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val view = LocalView.current
-    val context = LocalContext.current
     val reducedMotion = rememberReducedMotion()
 
     // AU-05: system haptics, no vibrate permission; they follow the system setting.
@@ -122,9 +122,11 @@ fun GameScreen(viewModel: GameViewModel) {
                 onVolume = viewModel::setVolume,
             )
             StatusLine(ui.toast)
+            val scoreLabel = stringResource(R.string.a11y_board_score, ui.score)
+            val rowLabels = (1..Board.SIZE).map { stringResource(R.string.a11y_board_row, it) }
             val labels = BoardDescription.Labels(
-                score = { context.getString(R.string.a11y_board_score, it) },
-                row = { context.getString(R.string.a11y_board_row, it) },
+                score = { scoreLabel },
+                row = { rowLabels[it - 1] },
                 empty = stringResource(R.string.a11y_board_empty),
             )
             BoardView(
