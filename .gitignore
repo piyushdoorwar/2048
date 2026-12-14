@@ -1,0 +1,29 @@
+# RL-06: never commit signing material, secrets, local config or build output.
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+local.properties
+.env*
+
+# Build output
+.gradle/
+.kotlin/
+**/build/
+*.apk
+*.aab
+captures/
+*.log
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# Python helpers
+__pycache__/
+*.pyc
+
+# PL-07: rendered store graphics are a CI artifact, never committed
+store/graphics/out/
