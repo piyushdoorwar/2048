@@ -1,0 +1,160 @@
+# RL-03: a pushed vMAJOR.MINOR.PATCH tag on main builds the signed upload bundle for Play.
+# Nothing is uploaded to Play from here; you upload the AAB in Play Console.
+name: Release
+run-name: Release ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag already pushed (for example v0.1.0)
+        required: true
+        type: string
+concurrency:
+  group: twofold-release
+  cancel-in-progress: false
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  prepare:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+      revision: ${{ steps.tag.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the tag belongs to main and is newer than the last release
+        id: tag
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if ! [[ "$RELEASE_TAG" =~ $version_pattern ]]; then
+            echo "::error::Use a vMAJOR.MINOR.PATCH tag."
+            exit 1
+          fi
+          revision=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          if ! git merge-base --is-ancestor "$revision" refs/remotes/origin/main; then
+            echo "::error::$RELEASE_TAG must point to a commit on main."
+            exit 1
+          fi
+          if ! git cat-file -e "$revision:android/app/build.gradle.kts"; then
+            echo "::error::Tag a commit that includes the Android app."
+            exit 1
+          fi
+          newest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | .tag_name' |
+            awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/' | sort -V | tail -1)
+          if [[ -n "$newest" && $(printf '%s\n' "$newest" "$RELEASE_TAG" | sort -V | tail -1) != "$RELEASE_TAG" ]]; then
+            echo "::error::$RELEASE_TAG is older than the published release $newest."
+            exit 1
+          fi
+          {
+            echo "tag=$RELEASE_TAG"
+            echo "version=${RELEASE_TAG#v}"
+            echo "revision=$revision"
+          } >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Build and sign the upload bundle
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TWOFOLD_VERSION: ${{ needs.prepare.outputs.version }}
+      TWOFOLD_UPLOAD_KEYSTORE_BASE64: ${{ secrets.TWOFOLD_UPLOAD_KEYSTORE_BASE64 }}
+      TWOFOLD_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.TWOFOLD_UPLOAD_KEYSTORE_PASSWORD }}
+      TWOFOLD_UPLOAD_KEY_ALIAS: ${{ secrets.TWOFOLD_UPLOAD_KEY_ALIAS }}
+      TWOFOLD_UPLOAD_KEY_PASSWORD: ${{ secrets.TWOFOLD_UPLOAD_KEY_PASSWORD }}
+    steps:
+      - name: Check signing secrets
+        run: |
+          for s in TWOFOLD_UPLOAD_KEYSTORE_BASE64 TWOFOLD_UPLOAD_KEYSTORE_PASSWORD TWOFOLD_UPLOAD_KEY_ALIAS TWOFOLD_UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!s}" ]; then echo "::error::Missing secret $s (run scripts/create_upload_keystore.sh)"; exit 1; fi
+          done
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Public guard (full history)
+        run: python3 scripts/public_guard.py --history
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+      - name: Decode the upload keystore
+        run: |
+          echo "$TWOFOLD_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "TWOFOLD_UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Test and build the signed bundle
+        working-directory: android
+        run: ./gradlew --no-daemon --console=plain :game:test :app:lintDebug :app:assembleDebug :app:bundleRelease
+      - name: App checks (NF-01, NF-02, NF-04, NF-05)
+        run: |
+          python3 scripts/check_apk.py \
+            --apk android/app/build/outputs/apk/debug/app-debug.apk \
+            --aab android/app/build/outputs/bundle/release/app-release.aab
+      - name: Verify the signature and collect files
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/twofold-$TWOFOLD_VERSION.aab"
+          gzip -9 -c android/app/build/outputs/mapping/release/mapping.txt > "dist/twofold-$TWOFOLD_VERSION-mapping.txt.gz"
+          jarsigner -verify "dist/twofold-$TWOFOLD_VERSION.aab" > "$RUNNER_TEMP/aab-signature.log"
+          grep -Fx "jar verified." "$RUNNER_TEMP/aab-signature.log"
+          (cd dist && sha256sum twofold-* > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: twofold-play-upload
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  publish:
+    name: Draft GitHub release
+    needs: [prepare, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: twofold-play-upload
+          path: dist
+      # A draft stays private to repo collaborators; publishing it is your call.
+      - name: Create or update the draft release
+        run: |
+          state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | .draft")
+          if [[ $state == false ]]; then
+            echo "::notice::$RELEASE_TAG is already published; leaving it as it is."
+            exit 0
+          fi
+          if [[ -z $state ]]; then
+            options=(--draft --verify-tag --generate-notes)
+            if [[ $RELEASE_TAG == v0.* ]]; then options+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${options[@]}"
+          fi
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber dist/*
