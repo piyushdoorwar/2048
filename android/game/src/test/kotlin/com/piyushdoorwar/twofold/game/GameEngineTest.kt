@@ -213,4 +213,18 @@ class GameEngineTest {
         assertNull(GameEngine.undo(undone))
         assertFalse(GameEngine.newGame(Random(1)).canUndo)
     }
+
+    @Test
+    fun `GM-06 the best score never goes down`() {
+        assertEquals(120, GameEngine.best(120, 40))
+        assertEquals(160, GameEngine.best(120, 160))
+        assertEquals(0, GameEngine.best(0, 0))
+    }
+
+    @Test
+    fun `GM-10 a new game needs confirmation only once there is progress`() {
+        assertFalse(GameEngine.needsNewGameConfirmation(GameEngine.newGame(Random(3))))
+        assertTrue(GameEngine.needsNewGameConfirmation(stateOf(boardOf(2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), score = 4)))
+        assertTrue(GameEngine.needsNewGameConfirmation(stateOf(boardOf(2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))))
+    }
 }
