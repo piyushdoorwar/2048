@@ -2,7 +2,7 @@
 // The version is filled in when the site is published. Each version has its own store, so files never mix.
 const VERSION = 'development';
 const STORE = `2048-${VERSION}`;
-const FILES = ['./', 'styles.css', 'game.js', 'engine.js', 'tiles.js', 'sounds.js', 'fonts/anek-latin.woff2', 'manifest.webmanifest', 'icons/icon.svg', 'icons/192.png', 'icons/512.png', 'icons/apple-180.png'];
+const FILES = ['./', 'styles.css', 'game.js', 'intro.js', 'engine.js', 'tiles.js', 'sounds.js', 'fonts/anek-latin.woff2', 'manifest.webmanifest', 'icons/icon.svg', 'icons/192.png', 'icons/512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(STORE).then(store => store.addAll(FILES.map(file => new Request(file, { cache: 'reload' })))));

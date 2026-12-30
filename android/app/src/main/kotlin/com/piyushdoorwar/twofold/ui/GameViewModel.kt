@@ -59,6 +59,8 @@ data class GameUiState(
     val dialog: GameDialog? = null,
     val hints: Map<Int, Direction> = emptyMap(),
     val refused: Refused? = null,
+    /** UI-11: true from the start of the app until the opening has played or been skipped. */
+    val opening: Boolean = true,
     val sound: Boolean = true,
     /** Points from the last move, to show rising from the score. `moves` tells two equal gains apart. */
     val gained: Int = 0,
@@ -100,7 +102,7 @@ class GameViewModel(
 
     fun move(direction: Direction) {
         val state = game ?: return
-        if (_ui.value.dialog != null) return
+        if (_ui.value.dialog != null || _ui.value.opening) return
         val outcome = GameEngine.move(state, direction, random)
         sounds.play(SoundCues.forMove(outcome))
         restartHints()
@@ -123,6 +125,16 @@ class GameViewModel(
                 .copy(dialog = dialog)
         }
         persist(outcome.state)
+    }
+
+    /** UI-11: the opening is heard as well as seen. */
+    fun openingMerge(value: Int) =
+        sounds.play(listOf(Cue(if (value == GameEngine.WIN_VALUE) GameSound.MILESTONE_2048 else GameSound.merge(value), 0)))
+
+    fun endOpening() {
+        if (!_ui.value.opening) return
+        _ui.update { it.copy(opening = false) }
+        restartHints()
     }
 
     fun undo() {
@@ -224,7 +236,7 @@ class GameViewModel(
         hintJob = viewModelScope.launch {
             delay(Hints.IDLE_MILLIS)
             val state = game ?: return@launch
-            if (_ui.value.dialog == null) _ui.update { it.copy(hints = Hints.of(state.board)) }
+            if (_ui.value.dialog == null && !_ui.value.opening) _ui.update { it.copy(hints = Hints.of(state.board)) }
         }
     }
 

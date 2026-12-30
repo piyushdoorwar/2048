@@ -41,6 +41,12 @@ dd { font-size: 1.375rem; font-weight: 700; line-height: 1.25; font-variant-nume
 [aria-pressed=true] .off, [aria-pressed=false] .on { display: none; }
 .keys { display: none; }
 
+/* The opening (UI-11) */
+#intro { --tile: min(38vmin, 220px); --size: calc(var(--tile) * 4.2); --gap: calc(var(--size) * .024); position: fixed; inset: 0; z-index: 9; display: none; overflow: hidden; background: var(--floor); }
+.opening #intro { display: block; }
+#intro > * { --side: var(--tile); position: absolute; left: calc(50% - var(--side) / 2); top: calc(50% - var(--side) / 2); width: var(--side); height: var(--side); }
+#intro .burst { --side: 150vmax; border-radius: 50%; transform: scale(0); }
+
 dialog { width: min(360px, 100vw - 32px); max-height: calc(100dvh - 24px); margin: auto; padding: 24px 20px 16px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); overflow-y: auto; touch-action: auto; }
 dialog[open] { display: grid; gap: 12px; animation: arrive .2s ease-out; }
 dialog::backdrop { background: rgb(4 24 24 / .65); }

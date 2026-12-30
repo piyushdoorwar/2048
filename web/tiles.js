@@ -29,6 +29,13 @@ const BEYOND = ['#FFFFFF', '#DC4B34', '#14161F', c => star(16, 56, 43, c) + corn
 
 export const kind = value => KINDS[value] ?? BEYOND;
 
+const FIT = [0, .115, .11, .086, .063, .052, .045]; // the number's size by its digits, as a part of --size
+/** Draws the tile and its number into an element with the class `face`. */
+export function paint(face, value) {
+  face.innerHTML = `${art(value)}<b>${value}</b>`;
+  face.lastChild.style.cssText = `color:${kind(value)[2]};--fit:${FIT[Math.min(String(value).length, FIT.length - 1)]}`;
+}
+
 /** UI-09: the sun with a face. Both moods are drawn, and the styles show the right one. */
 export function sun() {
   return `<svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><g class="rays">${star(12, 49, 38, 'currentColor')}</g><circle class="face" cx="50" cy="50" r="35"/>

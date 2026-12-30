@@ -17,6 +17,15 @@
 <link rel="stylesheet" href="styles.css">
 <!-- Cloudflare Web Analytics: counts visits, sets no cookies -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e9cd556fb46f4880a8842d37e2dfe3fb"}'></script>
+<script>
+// UI-11: decided before anything is painted. If the game cannot start, the opening may not stay in the way.
+try {
+  if (!sessionStorage.getItem('opened') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('opening');
+    setTimeout(() => document.documentElement.classList.remove('opening'), 8000);
+  }
+} catch { /* private window: no opening */ }
+</script>
 <script type="module" src="game.js"></script>
 </head>
 <body>
@@ -36,6 +45,12 @@
   </div>
   <p class="keys">Arrow keys or W A S D</p>
 </main>
+
+<div id="intro" aria-hidden="true">
+  <svg class="burst" viewBox="0 0 100 100"><path fill="#F6C945" d="M50 50L124.4 40.2L124.4 59.8ZM50 50L119.3 78.7L109.5 95.7ZM50 50L95.7 109.5L78.7 119.3ZM50 50L59.8 124.4L40.2 124.4ZM50 50L21.3 119.3L4.3 109.5ZM50 50L-9.5 95.7L-19.3 78.7ZM50 50L-24.4 59.8L-24.4 40.2ZM50 50L-19.3 21.3L-9.5 4.3ZM50 50L4.3 -9.5L21.3 -19.3ZM50 50L40.2 -24.4L59.8 -24.4ZM50 50L78.7 -19.3L95.7 -9.5ZM50 50L109.5 4.3L119.3 21.3Z"/><path fill="#DC4B34" d="M50 50L124.4 59.8L119.3 78.7ZM50 50L109.5 95.7L95.7 109.5ZM50 50L78.7 119.3L59.8 124.4ZM50 50L40.2 124.4L21.3 119.3ZM50 50L4.3 109.5L-9.5 95.7ZM50 50L-19.3 78.7L-24.4 59.8ZM50 50L-24.4 40.2L-19.3 21.3ZM50 50L-9.5 4.3L4.3 -9.5ZM50 50L21.3 -19.3L40.2 -24.4ZM50 50L59.8 -24.4L78.7 -19.3ZM50 50L95.7 -9.5L109.5 4.3ZM50 50L119.3 21.3L124.4 40.2Z"/></svg>
+  <div class="face"></div>
+  <div class="face"></div>
+</div>
 
 <dialog id="end" aria-labelledby="end-title">
   <h2 id="end-title"></h2>

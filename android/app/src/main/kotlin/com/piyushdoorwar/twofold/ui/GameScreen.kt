@@ -99,7 +99,7 @@ fun GameScreen(viewModel: GameViewModel) {
                     else -> null
                 }
                 if (direction == null || event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                viewModel.move(direction)
+                if (ui.opening) viewModel.endOpening() else viewModel.move(direction)
                 true
             }
             .focusRequester(focus)
@@ -130,6 +130,8 @@ fun GameScreen(viewModel: GameViewModel) {
             onClose = viewModel::closeDialog,
         )
     }
+    if (ui.opening && reducedMotion) LaunchedEffect(Unit) { viewModel.endOpening() }
+    if (ui.opening && !reducedMotion) Opening(onMerge = viewModel::openingMerge, onEnd = viewModel::endOpening)
 }
 
 /** IN-01: a swipe anywhere counts as soon as it is long enough, once. Buttons keep their own touches. */

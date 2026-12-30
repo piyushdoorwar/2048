@@ -1,6 +1,7 @@
 // The screen: draws the game, listens to fingers and keys, and remembers.
 import { describe, DIRECTIONS, hints, move, newGame, restore, SIZE, swipe, undo } from './engine.js';
-import { art, kind, sun } from './tiles.js';
+import { opening } from './intro.js';
+import { paint, sun } from './tiles.js';
 import { playMove, playRefused, playTune, wake } from './sounds.js';
 
 const $ = id => document.getElementById(id);
@@ -23,12 +24,6 @@ let sound = store.get('sound') !== 'off';
 
 const shown = new Map(); // tile id -> its element
 let unfinished = null; // what is left to do when the tiles have finished sliding
-
-const FIT = [0, .115, .11, .086, .063, .052, .045]; // the number's size by its digits, as a part of the board
-function paint(face, value) {
-  face.innerHTML = `${art(value)}<b>${value}</b>`;
-  face.lastChild.style.cssText = `color:${kind(value)[2]};--fit:${FIT[Math.min(String(value).length, FIT.length - 1)]}`;
-}
 
 function put(element, { row, col }) {
   element.style.setProperty('--row', row);
@@ -85,7 +80,7 @@ function save() {
 // ---------- playing ----------
 
 function go(direction) {
-  if (document.querySelector('dialog[open]')) return;
+  if (document.querySelector('dialog[open]') || opening()) return;
   rest();
   const done = move(game, direction, Math.random);
   if (!done) { refuse(direction); return; }

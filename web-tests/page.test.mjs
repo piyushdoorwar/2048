@@ -18,9 +18,10 @@ const saved = (rows, more) => {
   return { tiles, score: 0, won: false, nextId: 100, undo: null, ...more };
 };
 const O = [0, 0, 0, 0];
-async function open(game, { width = 390, height = 844, touch = true, calm = false } = {}) {
+async function open(game, { width = 390, height = 844, touch = true, calm = false, intro = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: calm ? 'reduce' : 'no-preference' });
   await context.route('https://static.cloudflareinsights.com/**', route => route.abort());
+  if (!intro) await context.addInitScript(() => sessionStorage.setItem('opened', 'yes'));
   if (game) await context.addInitScript(g => { if (!localStorage.getItem('game')) localStorage.setItem('game', g); }, typeof game === 'string' ? game : JSON.stringify(game));
   if (game) await context.addInitScript(() => { Math.random = () => .999; }); // new tiles are a 4 in the last free cell
   const page = await context.newPage();
@@ -82,6 +83,35 @@ test('GM-03, WB-04 keys move the tiles, and quick moves all count', async () => 
   assert.equal(await page.locator('#best').textContent(), '36');
   assert.equal(await page.locator('.tile').count(), JSON.parse(await page.evaluate(() => localStorage.getItem('game'))).tiles.length, 'nothing is left behind');
   await page.context().close();
+});
+
+test('UI-11 the opening counts up to 2048, uncovers the board, and plays once', async () => {
+  const page = await open(saved([[2, 2, 0, 0], O, O, O]), { intro: true });
+  await page.waitForFunction(() => document.querySelector('#intro b')?.textContent === '2048', null, { polling: 10 });
+  const tile = await page.locator('#intro .face').first().boundingBox();
+  assert.ok(Math.abs(tile.x + tile.width / 2 - 195) < 1 && Math.abs(tile.y + tile.height / 2 - 422) < 1, 'in the middle');
+  await page.waitForTimeout(450);
+  await shot(page, 'opening');
+  await page.locator('#intro').waitFor({ state: 'detached', timeout: 3000 });
+  assert.deepEqual((await rows(page))[0], [2, 2, 0, 0]);
+  await page.reload();
+  assert.equal(await page.locator('#intro').count(), 0, 'not again after a reload');
+  await page.context().close();
+
+  for (const how of ['tap', 'key']) {
+    const other = await open(saved([[2, 2, 0, 0], O, O, O]), { intro: true, touch: how === 'tap' });
+    await other.locator('#intro').waitFor();
+    if (how === 'tap') await drag(other, -150, 0); else await other.keyboard.press('ArrowLeft');
+    assert.equal(await other.locator('#intro').count(), 0, `a ${how} ends it`);
+    assert.deepEqual((await rows(other))[0], [2, 2, 0, 0], 'and moves nothing');
+    if (how === 'tap') await drag(other, -150, 0); else await other.keyboard.press('ArrowLeft');
+    assert.equal((await rows(other))[0][0], 4, 'the next one plays');
+    await other.context().close();
+  }
+
+  const calm = await open(saved([[2, 2, 0, 0], O, O, O]), { intro: true, calm: true });
+  assert.equal(await calm.locator('#intro').count(), 0, 'no opening with reduced motion');
+  await calm.context().close();
 });
 
 test('GM-04 a move that cannot be made shows, and changes nothing', async () => {
