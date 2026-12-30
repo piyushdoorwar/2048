@@ -18,7 +18,10 @@ Criteria marked *(test)* have a JVM unit test named with the ID.
   points at merges first: a row `2 2 2 2` moved left becomes `4 4 . .`; `2 2 2 .` becomes
   `4 2 . .`; `4 4 8 .` becomes `8 8 . .`. *(test)*
 - **GM-04** A move that changes no tile is not a move: no tile spawns, the score does not
-  change, undo is not affected, and the player gets the invalid-move feedback (AU-01 and AU-05). *(test for the engine part)*
+  change and undo is not affected. *(test for the engine part)* The player can see that it was
+  refused, also with sound off: all tiles push a little in that direction and spring back. With
+  motion off, the edge of the board lights up for a moment instead. It has its own soft sound and,
+  in the app, its own vibration (AU-01, AU-05). No message.
 - **GM-05** After every valid move one new tile spawns in a uniformly random empty cell:
   value 2 with probability 0.9, otherwise 4. *(test)*
 - **GM-06** Each merge adds the value of the new tile to the score. *(test)* The best score is
@@ -27,8 +30,9 @@ Criteria marked *(test)* have a JVM unit test named with the ID.
 - **GM-07** The first time a 2048 tile appears in a game, a win dialog shows once, with
   "Keep going" and "New game". Playing on can reach 4096 and beyond. *(test for once)*
 - **GM-08** When the board has no empty cell and no two neighbours with equal values, the
-  game is over: a dialog says "No more moves" with "New game" and "Look at the board". The second leaves the
-  finished board visible, where Undo still works. *(test for detection)*
+  game is over: a dialog shows, from the top, "Game over", the sun of UI-09 falling over, "No more
+  moves", then "New game" and "Look at the board". The last one leaves the finished board visible,
+  where Undo still works. *(test for detection)*
 - **GM-09** Undo restores the board and score from before the last valid move. It is one
   level deep: after an undo, after a new game and after restoring a saved game it is
   unavailable until the next valid move. *(test)*
@@ -59,6 +63,12 @@ Criteria marked *(test)* have a JVM unit test named with the ID.
   the first frame is ready.
 - **UI-07** Help is a dialog with the same picture and words as the web game, and the credit "Based on
   2048 by Gabriele Cirulli."
+- **UI-09** The game has one small character: the sun of the 2048 tile with a face. Its eyes are an
+  equals sign on its side above a smile, because two equal tiles make it happy. On winning it pops up with its rays turning. On game over it drops in, tips
+  over, loses its colour and its eyes turn to crosses. With motion off only the last picture
+  shows. It appears nowhere else.
+- **UI-10** The app icon and the favicon are a yellow sun, darker yellow inside, sitting on the
+  horizon with one line below it and +2 in its middle, on the green background.
 - **UI-08** No emojis in any UI text.
 
 ## Input (IN)

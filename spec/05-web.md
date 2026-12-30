@@ -19,7 +19,8 @@ PRD (GM-01 to GM-12); this file says what is different or extra on the web. Crit
 - **WB-03** Nothing is said twice on a screen, and nothing is explained that the controls
   already show. The move keys are listed only for people with a mouse or trackpad.
 - **WB-04** Tiles slide, merge with a pop and arrive as UI-03 says. A move made during an
-  animation counts at once (IN-04). *(test)* With reduced motion nothing moves.
+  animation counts at once (IN-04). *(test)* A move that cannot be made shows as GM-04 says.
+  *(test)* With reduced motion nothing moves.
 
 ## Playing
 

@@ -60,12 +60,21 @@ Anek Latin, under the Open Font License, weights 500 to 800. Numbers on tiles ar
 | Tile slide | 110 ms |
 | New tile grows, after the slide | 160 ms |
 | Merged tile pops to 1.14, after the slide | 180 ms |
+| Refused move: all tiles push 9 percent of a tile that way and spring back | 200 ms |
 | Points won rise from the score | 700 ms |
 | Hint: 6 percent toward the partner tile | 900 ms, back and forth |
 
 Nothing moves with reduced motion on the web, or with the system animations off on Android (UI-03).
 
-## Icon
+## The sun (UI-09)
 
-The sun of the 2048 tile with its number. Android masks it, so there the sun fills the middle of a
-yellow background.
+On a square of 100: twelve rays in `#DC4B34` from 38 to 49, a face of radius 35 in `sun`, eyes two
+upright bars at 40 and 60, a smile, both 6.5 wide in `#14161F`. Out of the game: rays `#6FA59B`, face
+`#CBE5D8`, eyes crosses, mouth turned down, tilted 14 degrees.
+
+## Icon (UI-10)
+
+On a square of 100: a circle of radius 27 at 50, 47, cut by the horizon at 64, filled `#DE9A12` and
+outlined in `sun`; the horizon from 10 to 90, a line at 77 from 27 to 73, and rays at both sides and
+both diagonals, none at the top; all lines 6 wide. +2 in `#14161F`. On `floor`. Android and the maskable
+web icon keep it inside the safe middle. `web-tests/icons.mjs` draws the web and store sizes.
