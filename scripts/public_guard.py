@@ -18,9 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 APPROVED_BINARY = {
     # Gradle 9.9.4 wrapper, verified in CI by gradle/actions/wrapper-validation.
     'android/gradle/wrapper/gradle-wrapper.jar': '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8',
-    # Web game PWA icons (no personal data).
-    'icons/android/android-launchericon-192-192.png': '473d461106ed4603c96a2ac154e999c41c7b2cba4f259305afb831a32f94e66f',
-    'icons/android/android-launchericon-512-512.png': '50dc811a804986583e07773778375cef8c0d94e05c93b0e29a8463c223775310',
+    # Web game: font (Anek Latin, OFL, see web/fonts/OFL.txt) and icons drawn by web-tests/icons.mjs.
+    'web/fonts/anek-latin.woff2': '0f682106199c411f22aaebb88ce1ade0a7b7c102c0df267980a0b385c0e2f43d',
+    'web/icons/192.png': 'daf7699308dbd615595785ee82ab94deecddd55ecdf2e5f6ed2d4d9c22a10442',
+    'web/icons/512.png': '8f84bb911326a55e27a92213a4729afd29a64f8235bca5d6f62560195f13e871',
+    'web/icons/maskable-512.png': '86c2fc6b975fef703a8288003726af810df3b48d0e5ef87fc511c0b1c9ed1849',
+    'web/icons/apple-180.png': '077ed875b74091091433cc7c9bde0f1769e23d63a736df1fc2c1eeb87e6b2c1b',
 }
 
 

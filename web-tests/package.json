@@ -1,0 +1,8 @@
+{
+  "name": "2048-web-tests",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}

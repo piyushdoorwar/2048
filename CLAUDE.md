@@ -4,8 +4,9 @@ Guidance for working in this repo. `AGENTS.md` points here.
 
 ## What this repo is
 
-- The root is the 2048-style **web game** (`index.html`, `scripts.js`, `styles.css`),
-  published by GitHub Pages. It is also the rules reference for the app.
+- `web/` is the **web game** (plain HTML, CSS and JavaScript modules, no build step),
+  published by GitHub Pages at `2048.piyushdoorwar.com` ([spec 05](spec/05-web.md)).
+  `web-tests/` holds its tests and is not published.
 - `android/` is **Twofold**, the native Android version (Kotlin, Jetpack Compose), package
   `com.piyushdoorwar.twofold`, released to Google Play.
 
@@ -45,7 +46,14 @@ The app loads no web content: no WebView, no browser wrapper (D-01).
 
 ## Commands
 
-Needs JDK 21 and the Android SDK (platform 37.2).
+The web game needs Node 24:
+
+```bash
+cd web-tests && npm ci && npm test   # rules, then the real page in Chrome
+node serve.mjs                       # http://localhost:8820
+```
+
+The app needs JDK 21 and the Android SDK (platform 37.2).
 
 ```bash
 cd android
