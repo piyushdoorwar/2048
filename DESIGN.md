@@ -66,6 +66,13 @@ Anek Latin, under the Open Font License, weights 500 to 800. Numbers on tiles ar
 
 Nothing moves with reduced motion on the web, or with the system animations off on Android (UI-03).
 
+## Opening (UI-11)
+
+One tile in the middle, 38 percent of the shorter side and at most 220. The next tile starts 2.2 tiles
+away and arrives in 300 ms for the first, then 170, 150, 135, 120, 110, 100, 90, 85 and 80 ms, from the
+left, top, right and bottom in turn. Each merge pops to 1.12, and 2048 to 1.3. The burst is 24 rays
+of `sun` and `#DC4B34`. It opens behind the tile for 600 ms, then grows and fades for 400 ms.
+
 ## The sun (UI-09)
 
 On a square of 100: twelve rays in `#DC4B34` from 38 to 49, a face of radius 35 in `sun`, eyes two

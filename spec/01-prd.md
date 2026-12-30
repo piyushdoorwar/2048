@@ -69,6 +69,13 @@ Criteria marked *(test)* have a JVM unit test named with the ID.
   shows. It appears nowhere else.
 - **UI-10** The app icon and the favicon are a yellow sun, darker yellow inside, sitting on the
   horizon with one line below it and +2 in its middle, on the green background.
+- **UI-11** The game opens like a film studio's banner, and shows what the game is about. On the
+  empty green floor two 2s slide together and become a 4, another 4 slides in and makes 8, and so on
+  from every side, faster each time, up to 2048. A sunburst opens behind it, grows over the whole
+  screen and leaves the board. It takes about two and a half seconds. A tap or a key ends it
+  at once and does nothing else. It plays when the app starts, and on the web once for each tab, so not
+  after a reload. With motion off it does not play. The app plays the merge sounds with it when sound
+  is on; browsers allow no sound before the first tap.
 - **UI-08** No emojis in any UI text.
 
 ## Input (IN)
