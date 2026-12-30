@@ -33,7 +33,7 @@ Status: Approved (2026-12-14)
 - **RL-10** Commits are small, one story or spec change each, directly on `main`, carrying only
   Piyush's name. A failed release check is fixed with a new patch tag, never by moving a
   pushed tag.
-- **RL-11** GitHub Pages publishes only the web game files, not the Android sources or spec.
+- **RL-11** GitHub Pages publishes only `web/`, not the Android sources or spec.
   The privacy page is added to the published files once Piyush approves publishing it
   (Q-02).
 

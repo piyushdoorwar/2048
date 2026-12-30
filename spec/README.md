@@ -45,6 +45,7 @@ here and in the story file.
 | 02 | [02-architecture.md](02-architecture.md) | Native Kotlin and Compose, modules, versions | Approved |
 | 03 | [03-epics.md](03-epics.md) | Epics, stories, order | Approved |
 | 04 | [04-release-and-play.md](04-release-and-play.md) | CI, release pipeline, signing, Play Console | Approved |
+| 05 | [05-web.md](05-web.md) | The web game at 2048.piyushdoorwar.com | Built |
 | -- | [stories/](stories/) | Story files | See [03-epics.md](03-epics.md) |
 | -- | [open-questions.md](open-questions.md) | Questions waiting on an answer | -- |
 | -- | [decisions.md](decisions.md) | Decision log | -- |

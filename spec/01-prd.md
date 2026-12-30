@@ -2,8 +2,9 @@
 
 Status: Approved (2026-12-14)
 
-The web game at the repo root (`index.html`, `scripts.js`) is the reference for rules and
-behaviour. Where this PRD and the web game differ, this PRD wins for the Android app.
+The first web game (`scripts.js`, in git history before 2026-12-30) was the reference for rules
+and behaviour. This PRD now holds them for both versions; [05](05-web.md) says what is different
+on the web.
 Criteria marked *(test)* have a JVM unit test named with the ID.
 
 ## Game rules (GM)

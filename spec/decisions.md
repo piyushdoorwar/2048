@@ -37,3 +37,13 @@ Newest last. Each entry: what was decided, why, and what it affects.
 Four buttons share one row on a 360 dp phone. "How to play" does not fit beside the others at
 the default font size, so the button says "Rules" and opens the How to play dialog. Each label
 stays a single word or two so larger system fonts wrap instead of clipping (A11Y-03, A11Y-04).
+
+## D-11 The web game moves to its own address and folder (2026-12-30)
+Piyush asked for the web version as an installable app at its own subdomain, good on phones and
+laptops. It is rebuilt in `web/` with the PRD's rules and its own look ([05](05-web.md)). This
+replaces the part of D-02 that kept it at the root. Reasons for a rebuild: the old board was
+squashed on small phones and cut off on laptops, and the old service worker stored nothing, so it
+did not work offline. Hosting stays on GitHub Pages: there is no server to run, his other
+subdomains use it, and it answered from Mumbai in 0.03 s against 0.55 s for a Cloudflare Worker on
+the same connection. The best score of the old address stays behind, because browsers keep each
+address's data apart.
