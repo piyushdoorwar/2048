@@ -33,7 +33,7 @@ class SoundPlayer(context: Context, private val scope: CoroutineScope) {
     private val ready: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
     @Volatile
-    private var volume = 0f
+    private var on = true
 
     init {
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) ready += id }
@@ -52,9 +52,9 @@ class SoundPlayer(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    /** AU-02: 0 to 100 percent; 0 is silent. */
-    fun setVolume(percent: Int) {
-        volume = percent.coerceIn(0, 100) / 100f
+    /** AU-02 */
+    fun setOn(sound: Boolean) {
+        on = sound
     }
 
     fun play(cues: List<Cue>) {
@@ -71,10 +71,9 @@ class SoundPlayer(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun playNow(sound: GameSound) {
-        val v = volume
-        if (v <= 0f) return
+        if (!on) return
         val id = soundIds[sound] ?: return
-        if (id in ready) pool.play(id, v, v, 1, 0, 1f)
+        if (id in ready) pool.play(id, LOUDNESS, LOUDNESS, 1, 0, 1f)
     }
 
     fun release() {
@@ -83,6 +82,7 @@ class SoundPlayer(context: Context, private val scope: CoroutineScope) {
 
     private companion object {
         const val MAX_STREAMS = 8
+        const val LOUDNESS = 0.35f
         // Bump when ToneSynth or the sound table changes, so old cached files are not reused.
         const val CACHE_VERSION = 1
     }

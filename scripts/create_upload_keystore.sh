@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# RL-04 / RL-05: create the Google Play upload keystore and store it as GitHub Actions secrets.
-# Play App Signing keeps the app signing key; this repo only ever has the upload key.
+# RL-04 / RL-05: create the key that signs the app and store it as GitHub Actions secrets.
+# It signs the APK on GitHub and the AAB for Play.
 #
 # keytool prompts for the passwords; nothing is passed on the command line, written into the
 # repo, or kept in shell history. The keystore is written OUTSIDE the repo. Back it up offline.
-# If it is lost, Play can reset the upload key, but uploads stop until it does.
+# If it is lost, phones that have the app must uninstall it before they can take an update.
 #
 # Usage: scripts/create_upload_keystore.sh [keystore-path]
 # Needs: keytool (JDK), gh (logged in, with access to this repo).

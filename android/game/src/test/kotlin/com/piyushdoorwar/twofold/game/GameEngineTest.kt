@@ -222,9 +222,9 @@ class GameEngineTest {
     }
 
     @Test
-    fun `GM-10 a new game needs confirmation only once there is progress`() {
+    fun `GM-10 a new game needs confirmation only when there is a score to lose`() {
         assertFalse(GameEngine.needsNewGameConfirmation(GameEngine.newGame(Random(3))))
         assertTrue(GameEngine.needsNewGameConfirmation(stateOf(boardOf(2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), score = 4)))
-        assertTrue(GameEngine.needsNewGameConfirmation(stateOf(boardOf(2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))))
+        assertFalse(GameEngine.needsNewGameConfirmation(stateOf(boardOf(2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))))
     }
 }

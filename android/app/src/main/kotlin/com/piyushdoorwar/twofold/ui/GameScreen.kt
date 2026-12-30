@@ -3,61 +3,63 @@ package com.piyushdoorwar.twofold.ui
 import android.os.Build
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.piyushdoorwar.twofold.R
 import com.piyushdoorwar.twofold.game.Board
 import com.piyushdoorwar.twofold.game.BoardDescription
 import com.piyushdoorwar.twofold.game.Direction
+import com.piyushdoorwar.twofold.game.Swipe
+import com.piyushdoorwar.twofold.ui.theme.GameType
 import com.piyushdoorwar.twofold.ui.theme.Tokens
-import com.piyushdoorwar.twofold.ui.theme.TwofoldType
 
 @Composable
 fun GameScreen(viewModel: GameViewModel) {
@@ -86,10 +88,9 @@ fun GameScreen(viewModel: GameViewModel) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Tokens.Background)
-            // IN-02: arrow keys and W, A, S, D.
+            .background(Tokens.Floor)
             .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                // IN-02: arrow keys and W, A, S, D.
                 val direction = when (event.key) {
                     Key.DirectionUp, Key.W -> Direction.UP
                     Key.DirectionDown, Key.S -> Direction.DOWN
@@ -97,58 +98,109 @@ fun GameScreen(viewModel: GameViewModel) {
                     Key.DirectionRight, Key.D -> Direction.RIGHT
                     else -> null
                 }
-                direction?.let(viewModel::move)
-                direction != null
+                if (direction == null || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                viewModel.move(direction)
+                true
             }
             .focusRequester(focus)
-            .focusable(),
+            .focusable()
+            .swipes(viewModel::move)
+            .safeDrawingPadding()
+            .padding(Tokens.ScreenPadding),
+        contentAlignment = Alignment.Center,
     ) {
-        Column(
-            Modifier
-                .align(Alignment.TopCenter)
-                .safeDrawingPadding()
-                .widthIn(max = Tokens.MaxWidth)
-                .fillMaxWidth()
-                .padding(Tokens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Header(score = ui.score, best = ui.best, reducedMotion = reducedMotion)
-            Toolbar(
-                canUndo = ui.canUndo,
-                volume = ui.volume,
-                onNewGame = viewModel::requestNewGame,
-                onUndo = viewModel::undo,
-                onRules = viewModel::showHowToPlay,
-                onVolume = viewModel::setVolume,
-            )
-            StatusLine(ui.toast)
-            val scoreLabel = stringResource(R.string.a11y_board_score, ui.score)
-            val rowLabels = (1..Board.SIZE).map { stringResource(R.string.a11y_board_row, it) }
-            val labels = BoardDescription.Labels(
-                score = { scoreLabel },
-                row = { rowLabels[it - 1] },
-                empty = stringResource(R.string.a11y_board_empty),
-            )
-            BoardView(
-                tiles = ui.tiles,
-                hints = ui.hints,
-                description = BoardDescription.describe(ui.board, ui.score, labels),
-                moveLabels = MoveLabels(
-                    up = stringResource(R.string.a11y_move_up),
-                    down = stringResource(R.string.a11y_move_down),
-                    left = stringResource(R.string.a11y_move_left),
-                    right = stringResource(R.string.a11y_move_right),
-                ),
-                reducedMotion = reducedMotion,
-                onMove = viewModel::move,
-            )
-        }
+        FittedColumn(
+            head = { Header(ui, reducedMotion) },
+            foot = {
+                Controls(
+                    canUndo = ui.canUndo,
+                    sound = ui.sound,
+                    onUndo = viewModel::undo,
+                    onNewGame = viewModel::requestNewGame,
+                    onSound = viewModel::toggleSound,
+                    onHelp = viewModel::showHowToPlay,
+                )
+            },
+        ) { PlayingBoard(ui, reducedMotion, viewModel::move) }
         GameDialogs(
             dialog = ui.dialog,
-            score = ui.score,
-            onKeepPlaying = viewModel::keepPlaying,
+            reducedMotion = reducedMotion,
+            onKeepGoing = viewModel::keepGoing,
             onNewGame = viewModel::startNewGame,
             onClose = viewModel::closeDialog,
+        )
+    }
+}
+
+/** IN-01: a swipe anywhere counts as soon as it is long enough, once. Buttons keep their own touches. */
+@Composable
+private fun Modifier.swipes(onMove: (Direction) -> Unit): Modifier {
+    val current by rememberUpdatedState(onMove)
+    return pointerInput(Unit) {
+        val threshold = Swipe.THRESHOLD_DP.dp.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            var done = false
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) break
+                if (done) continue
+                val moved = change.position - down.position
+                Swipe.classify(moved.x, moved.y, threshold)?.let {
+                    done = true
+                    current(it)
+                }
+            }
+        }
+    }
+}
+
+/** UI-04: the board is as wide as it can be while the parts above and below it still fit. */
+@Composable
+private fun FittedColumn(head: @Composable () -> Unit, foot: @Composable () -> Unit, board: @Composable () -> Unit) {
+    SubcomposeLayout { limits ->
+        val space = Tokens.Space.roundToPx()
+        val widest = minOf(limits.maxWidth, Tokens.MaxBoard.roundToPx())
+        fun fit(slot: Int, width: Int, content: @Composable () -> Unit) =
+            subcompose(slot, content).map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+        val rest = fit(0, widest, head).sumOf { it.height } + fit(1, widest, foot).sumOf { it.height } + 2 * space
+        val side = minOf(widest, limits.maxHeight - rest).coerceAtLeast(0)
+        val parts = listOf(fit(2, side, head), fit(3, side, board), fit(4, side, foot))
+        val heights = parts.map { part -> part.sumOf { it.height } }
+        layout(side, heights.sum() + 2 * space) {
+            var y = 0
+            parts.forEachIndexed { k, part ->
+                part.forEach { it.place(0, y) }
+                y += heights[k] + space
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayingBoard(ui: GameUiState, reducedMotion: Boolean, onMove: (Direction) -> Unit) {
+    val scoreLabel = stringResource(R.string.a11y_board_score, ui.score)
+    val rowLabels = (1..Board.SIZE).map { stringResource(R.string.a11y_board_row, it) }
+    val labels = BoardDescription.Labels(
+        score = { scoreLabel },
+        row = { rowLabels[it - 1] },
+        empty = stringResource(R.string.a11y_board_empty),
+    )
+    BoxWithConstraints {
+        BoardView(
+            side = maxWidth,
+            tiles = ui.tiles,
+            hints = ui.hints,
+            refused = ui.refused,
+            description = BoardDescription.describe(ui.board, ui.score, labels),
+            moveLabels = MoveLabels(
+                up = stringResource(R.string.a11y_move_up),
+                down = stringResource(R.string.a11y_move_down),
+                left = stringResource(R.string.a11y_move_left),
+                right = stringResource(R.string.a11y_move_right),
+            ),
+            reducedMotion = reducedMotion,
+            onMove = onMove,
         )
     }
 }
@@ -163,118 +215,93 @@ private fun rememberReducedMotion(): Boolean {
 }
 
 @Composable
-private fun Header(score: Int, best: Int, reducedMotion: Boolean) {
-    val shownScore by animateIntAsState(
-        targetValue = score,
-        animationSpec = if (reducedMotion) snap() else tween(Tokens.SCORE_MS),
-        label = "score",
-    )
+private fun Header(ui: GameUiState, reducedMotion: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.wordmark),
-            style = TwofoldType.Wordmark,
-            color = Tokens.Text,
+            style = GameType.Wordmark,
+            color = Tokens.Paper,
             maxLines = 1,
-            modifier = Modifier.weight(1f),
+            softWrap = false,
+            modifier = Modifier.weight(1f).semantics { heading() },
         )
-        ScoreBox(stringResource(R.string.label_score), shownScore, score)
-        ScoreBox(stringResource(R.string.label_best), best, best)
+        Box {
+            ScoreBox(stringResource(R.string.label_score), ui.score)
+            if (ui.gained > 0 && !reducedMotion) Gain(ui.gained, ui.moves, Modifier.align(Alignment.CenterEnd))
+        }
+        ScoreBox(stringResource(R.string.label_best), ui.best)
     }
 }
 
 @Composable
-private fun ScoreBox(label: String, shown: Int, actual: Int) {
+private fun ScoreBox(label: String, value: Int) {
     Column(
         Modifier
-            .clip(Tokens.PillShape)
-            .background(Tokens.Panel)
+            .border(Tokens.Outline, Tokens.Line, Tokens.ButtonShape)
             .widthIn(min = 72.dp)
             .padding(horizontal = 12.dp, vertical = 6.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "$label $actual" },
+            .semantics(mergeDescendants = true) { contentDescription = "$label $value" },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(label.uppercase(), style = TwofoldType.Label, color = Tokens.TextSecondary)
-        Text(shown.toString(), style = TwofoldType.Score, color = Tokens.Text, maxLines = 1)
+        Text(label, style = GameType.Label, color = Tokens.Soft)
+        Text(value.toString(), style = GameType.Score, color = Tokens.Paper, maxLines = 1)
     }
 }
 
+/** The points of the last move, rising from the score. */
 @Composable
-private fun Toolbar(
+private fun Gain(points: Int, move: Int, modifier: Modifier) {
+    val rise = remember(move) { Animatable(0f) }
+    LaunchedEffect(move) { rise.animateTo(1f, tween(Tokens.GAIN_MS)) }
+    Text(
+        text = stringResource(R.string.points_won, points),
+        style = GameType.Button,
+        color = Tokens.Sun,
+        modifier = modifier.padding(end = 12.dp).clearAndSetSemantics { }.graphicsLayer {
+            alpha = 1f - rise.value
+            translationY = -28.dp.toPx() * rise.value
+        },
+    )
+}
+
+@Composable
+private fun Controls(
     canUndo: Boolean,
-    volume: Int,
-    onNewGame: () -> Unit,
+    sound: Boolean,
     onUndo: () -> Unit,
-    onRules: () -> Unit,
-    onVolume: (Int) -> Unit,
+    onNewGame: () -> Unit,
+    onSound: () -> Unit,
+    onHelp: () -> Unit,
 ) {
-    var soundOpen by rememberSaveable { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        PillButton(stringResource(R.string.action_new_game), onNewGame, Modifier.weight(1f))
-        PillButton(stringResource(R.string.action_undo), onUndo, Modifier.weight(1f), enabled = canUndo)
-        Box(Modifier.weight(1f)) {
-            PillButton(stringResource(R.string.action_sound), { soundOpen = true }, Modifier.fillMaxWidth())
-            // AU-02 / IN-03: back closes the popup first.
-            DropdownMenu(
-                expanded = soundOpen,
-                onDismissRequest = { soundOpen = false },
-                containerColor = Tokens.Panel2,
-            ) {
-                Column(Modifier.width(240.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(stringResource(R.string.sound_volume, volume), style = TwofoldType.Body, color = Tokens.Text)
-                    val sliderLabel = stringResource(R.string.sound_slider)
-                    Slider(
-                        value = volume.toFloat(),
-                        onValueChange = { onVolume(it.toInt()) },
-                        valueRange = 0f..100f,
-                        steps = 19,
-                        colors = SliderDefaults.colors(
-                            thumbColor = Tokens.Accent,
-                            activeTrackColor = Tokens.Accent,
-                            inactiveTrackColor = Tokens.Cell,
-                            activeTickColor = Tokens.Accent2,
-                            inactiveTickColor = Tokens.Muted,
-                        ),
-                        modifier = Modifier.semantics { contentDescription = sliderLabel },
-                    )
-                }
-            }
-        }
-        PillButton(stringResource(R.string.action_rules), onRules, Modifier.weight(1f))
+    val soundState = stringResource(if (sound) R.string.sound_on else R.string.sound_off)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        IconButton(LineIcon.UNDO, stringResource(R.string.action_undo), onUndo, Modifier.weight(1f), enabled = canUndo)
+        IconButton(LineIcon.NEW, stringResource(R.string.action_new_game), onNewGame, Modifier.weight(1f))
+        IconButton(
+            if (sound) LineIcon.SOUND_ON else LineIcon.SOUND_OFF,
+            stringResource(R.string.action_sound),
+            onSound,
+            Modifier.weight(1f).semantics { stateDescription = soundState },
+        )
+        IconButton(LineIcon.HELP, stringResource(R.string.action_help), onHelp, Modifier.weight(1f))
     }
 }
 
 /** A11Y-03: every control has a label and at least a 48 dp touch target. */
 @Composable
-private fun PillButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Box(
+private fun IconButton(icon: LineIcon, label: String, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
+    val color = if (enabled) Tokens.Paper else Tokens.Faint
+    Column(
         modifier
-            .heightIn(min = Tokens.MinTouch)
-            .clip(Tokens.PillShape)
-            .background(if (enabled) Tokens.Panel2 else Tokens.Panel)
+            .heightIn(min = Tokens.ButtonHeight)
+            .clip(Tokens.ButtonShape)
+            .border(Tokens.Outline, Tokens.Line, Tokens.ButtonShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 2.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = label,
-            style = TwofoldType.Button,
-            color = if (enabled) Tokens.Text else Tokens.Muted,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-        )
+        LineIconView(icon, color)
+        Text(label, style = GameType.Button, color = color, textAlign = TextAlign.Center, maxLines = 2)
     }
-}
-
-@Composable
-private fun StatusLine(toast: Toast?) {
-    Text(
-        text = toast?.let { stringResource(it.message) }.orEmpty(),
-        style = TwofoldType.Body,
-        color = Tokens.TextSecondary,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 20.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    )
 }

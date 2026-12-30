@@ -1,36 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The same words as the web game (UI-01, UI-07). -->
 <resources>
-    <string name="app_name" translatable="false">Twofold</string>
-    <string name="wordmark" translatable="false">Twofold</string>
+    <string name="app_name" translatable="false">2048</string>
+    <string name="wordmark" translatable="false">2048</string>
 
     <string name="label_score">Score</string>
     <string name="label_best">Best</string>
+    <string name="points_won" translatable="false">+%1$d</string>
 
-    <string name="action_new_game">New game</string>
     <string name="action_undo">Undo</string>
+    <string name="action_new_game">New game</string>
     <string name="action_sound">Sound</string>
-    <string name="action_rules">Rules</string>
-    <string name="sound_volume">Sound %1$d%%</string>
-    <string name="sound_slider">Sound volume</string>
+    <string name="action_help">Help</string>
+    <string name="sound_on">On</string>
+    <string name="sound_off">Off</string>
 
-    <string name="toast_no_move">No move that way</string>
+    <string name="win_title">You made 2048!</string>
+    <string name="win_keep_going">Keep going</string>
+    <string name="over_title">Game over</string>
+    <string name="over_text">No more moves</string>
+    <string name="over_look">Look at the board</string>
 
-    <string name="win_title">You made 2048</string>
-    <string name="win_text">Keep going for a higher score, or start fresh.</string>
-    <string name="win_keep_playing">Keep playing</string>
-
-    <string name="over_title">No more moves</string>
-    <string name="over_text">Final score: %1$d</string>
-    <string name="over_try_again">Try again</string>
-    <string name="over_close">Close</string>
-
-    <string name="confirm_title">Start a new game?</string>
-    <string name="confirm_text">You\'ll lose your current progress.</string>
-    <string name="confirm_cancel">Cancel</string>
+    <string name="confirm_title">Start again?</string>
+    <string name="confirm_text">You will lose this game.</string>
+    <string name="confirm_keep">Keep playing</string>
 
     <string name="help_title">How to play</string>
-    <string name="help_rules">Swipe to slide every tile.\n\nTwo tiles with the same number merge into one.\n\nA new tile appears after each move.\n\nMake a 2048 tile to win, then keep going.\n\nTwofold is based on 2048 by Gabriele Cirulli.</string>
+    <string name="help_slide">Swipe to slide all the tiles. Two tiles with the same number become one.</string>
+    <string name="help_goal">Make 2048 to win. You can keep going after that. The game ends when no tile can move.</string>
     <string name="help_done">Got it</string>
+    <string name="help_credit">Based on 2048 by Gabriele Cirulli.</string>
 
     <string name="a11y_board_score">Score %1$d</string>
     <string name="a11y_board_row">Row %1$d</string>

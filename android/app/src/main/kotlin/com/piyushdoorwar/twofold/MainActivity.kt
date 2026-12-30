@@ -10,7 +10,7 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.piyushdoorwar.twofold.ui.GameScreen
 import com.piyushdoorwar.twofold.ui.GameViewModel
-import com.piyushdoorwar.twofold.ui.theme.TwofoldTheme
+import com.piyushdoorwar.twofold.ui.theme.GameTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: GameViewModel by viewModels { GameViewModel.factory(applicationContext) }
@@ -20,13 +20,13 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { !viewModel.ui.value.loaded }
-        // UI-05: draw behind the system bars with light icons on the dark background.
+        // UI-05: draw behind the system bars with light icons on the green background.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
-            TwofoldTheme {
+            GameTheme {
                 GameScreen(viewModel)
             }
         }

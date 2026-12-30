@@ -18,12 +18,14 @@ ROOT = Path(__file__).resolve().parents[1]
 APPROVED_BINARY = {
     # Gradle 9.9.4 wrapper, verified in CI by gradle/actions/wrapper-validation.
     'android/gradle/wrapper/gradle-wrapper.jar': '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8',
+    # The app's font: web/fonts/anek-latin.woff2 as TrueType, which Android needs.
+    'android/app/src/main/res/font/anek_latin.ttf': '62a0dcf07be8683ed0cc6dced5b3916375493b95f32b1877d90de6601aa55694',
     # Web game: font (Anek Latin, OFL, see web/fonts/OFL.txt) and icons drawn by web-tests/icons.mjs.
     'web/fonts/anek-latin.woff2': '0f682106199c411f22aaebb88ce1ade0a7b7c102c0df267980a0b385c0e2f43d',
-    'web/icons/192.png': 'daf7699308dbd615595785ee82ab94deecddd55ecdf2e5f6ed2d4d9c22a10442',
-    'web/icons/512.png': '8f84bb911326a55e27a92213a4729afd29a64f8235bca5d6f62560195f13e871',
-    'web/icons/maskable-512.png': '86c2fc6b975fef703a8288003726af810df3b48d0e5ef87fc511c0b1c9ed1849',
-    'web/icons/apple-180.png': '077ed875b74091091433cc7c9bde0f1769e23d63a736df1fc2c1eeb87e6b2c1b',
+    'web/icons/192.png': 'd5952c9193911479e2e47df0dbc302870df48babf400055767890bbcb00c9639',
+    'web/icons/512.png': '768dd3690c626d9ef07850e7857ec678dc99648e792c36546be29aeeaa5c9634',
+    'web/icons/maskable-512.png': '4d3244ab1e54d07fa32092070d30ded699b39856b844e3888edbdf502fdbbfe4',
+    'web/icons/apple-180.png': '1a12fc9806e1e8e45be2c1d99de0a04266276b4b7c8e2e522a5e75fc8d370d7a',
 }
 
 

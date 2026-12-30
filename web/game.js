@@ -1,6 +1,6 @@
 // The screen: draws the game, listens to fingers and keys, and remembers.
 import { describe, DIRECTIONS, hints, move, newGame, restore, SIZE, swipe, undo } from './engine.js';
-import { art, kind } from './tiles.js';
+import { art, kind, sun } from './tiles.js';
 import { playMove, playRefused, playTune, wake } from './sounds.js';
 
 const $ = id => document.getElementById(id);
@@ -88,7 +88,7 @@ function go(direction) {
   if (document.querySelector('dialog[open]')) return;
   rest();
   const done = move(game, direction, Math.random);
-  if (!done) { if (sound) playRefused(); return; }
+  if (!done) { refuse(direction); return; }
   finish(); // WB-04: a quick next move does not wait for the last one to land
   game = done.game;
   for (const tile of game.tiles) if (tile !== done.spawned) put(shown.get(tile.id), tile);
@@ -114,6 +114,16 @@ function go(direction) {
   if (done.reached || done.over) setTimeout(() => ended(done.reached && !done.over), calm.matches ? 0 : 500);
 }
 
+/** GM-04: nothing can move that way, and it shows. */
+function refuse(direction) {
+  if (sound) playRefused();
+  if (calm.matches) { board.animate([{ boxShadow: '0 0 0 4px #F6C945' }, { boxShadow: '0 0 0 4px #F6C945' }], { duration: 250 }); return; }
+  const [row, col] = DIRECTIONS[direction];
+  for (const face of board.querySelectorAll('.face')) {
+    face.animate([{ transform: 'none' }, { transform: `translate(${col * 9}%, ${row * 9}%)`, offset: .35 }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+  }
+}
+
 function start() {
   game = newGame(Math.random);
   redraw(true);
@@ -123,15 +133,18 @@ function start() {
 
 function ended(won) {
   if (sound) playTune(won ? 'win' : 'over');
-  if (won) ask('You made 2048!', '', 'Keep going', () => {}, 'New game', begin);
-  else ask('No more moves', '', 'New game', begin, 'Look at the board', () => {});
+  if (won) ask('You made 2048!', '', 'won', 'Keep going', () => {}, 'New game', begin);
+  else ask('Game over', 'No more moves', 'over', 'New game', begin, 'Look at the board', () => {});
 }
 const begin = () => { if (sound) playTune('start'); start(); };
 
-function ask(title, text, yes, onYes, no, onNo) {
+/** `mood` shows the sun, happy or not (UI-09). */
+function ask(title, text, mood, yes, onYes, no, onNo) {
   $('end-title').textContent = title;
   $('end-text').textContent = text;
   $('end-text').hidden = !text;
+  $('end-sun').className = mood;
+  $('end-sun').innerHTML = mood && sun();
   $('end-go').textContent = yes;
   $('end-other').textContent = no;
   $('end-go').onclick = () => { $('end').close(); onYes(); };
@@ -189,7 +202,7 @@ $('undo').onclick = () => {
   save();
   rest();
 };
-$('new').onclick = () => (game.score ? ask('Start again?', 'You will lose this game.', 'New game', begin, 'Keep playing', () => {}) : begin());
+$('new').onclick = () => (game.score ? ask('Start again?', 'You will lose this game.', '', 'New game', begin, 'Keep playing', () => {}) : begin());
 const showSound = () => $('sound').setAttribute('aria-pressed', sound);
 $('sound').onclick = () => {
   sound = !sound;

@@ -1,12 +1,10 @@
 package com.piyushdoorwar.twofold.ui
 
 import android.content.Context
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.piyushdoorwar.twofold.R
 import com.piyushdoorwar.twofold.audio.SoundPlayer
 import com.piyushdoorwar.twofold.data.GameStore
 import com.piyushdoorwar.twofold.game.Board
@@ -16,6 +14,8 @@ import com.piyushdoorwar.twofold.game.GameState
 import com.piyushdoorwar.twofold.game.Hints
 import com.piyushdoorwar.twofold.game.MoveOutcome
 import com.piyushdoorwar.twofold.game.StateCodec
+import com.piyushdoorwar.twofold.sound.Cue
+import com.piyushdoorwar.twofold.sound.GameSound
 import com.piyushdoorwar.twofold.sound.SoundCues
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -44,9 +44,10 @@ data class TileUi(
 
 enum class GameDialog { WIN, GAME_OVER, CONFIRM_NEW_GAME, HOW_TO_PLAY }
 
-data class Toast(@param:StringRes val message: Int, val key: Long)
-
 enum class Haptic { MOVE, REJECT }
+
+/** GM-04: the last move that could not be made. `count` tells two in the same direction apart. */
+data class Refused(val direction: Direction, val count: Int)
 
 data class GameUiState(
     val loaded: Boolean = false,
@@ -56,9 +57,12 @@ data class GameUiState(
     val best: Int = 0,
     val canUndo: Boolean = false,
     val dialog: GameDialog? = null,
-    val toast: Toast? = null,
     val hints: Map<Int, Direction> = emptyMap(),
-    val volume: Int = GameStore.DEFAULT_VOLUME,
+    val refused: Refused? = null,
+    val sound: Boolean = true,
+    /** Points from the last move, to show rising from the score. `moves` tells two equal gains apart. */
+    val gained: Int = 0,
+    val moves: Int = 0,
 )
 
 class GameViewModel(
@@ -77,7 +81,6 @@ class GameViewModel(
     private var game: GameState? = null
     private var generation = 0
     private var hintJob: Job? = null
-    private var toastJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -86,8 +89,8 @@ class GameViewModel(
             val restored = StateCodec.decode(saved.game)
             val state = restored ?: GameEngine.newGame(random)
             game = state
-            sounds.setVolume(saved.volume)
-            _ui.value = GameUiState(volume = saved.volume, best = GameEngine.best(saved.best, state.score))
+            sounds.setOn(saved.sound)
+            _ui.value = GameUiState(sound = saved.sound, best = GameEngine.best(saved.best, state.score))
                 .withGame(state, outcome = null, newIds = if (restored == null) state.board.tiles.map { it.tile.id }.toSet() else emptySet())
                 .copy(loaded = true)
             if (restored == null) persist(state)
@@ -104,7 +107,7 @@ class GameViewModel(
         if (!outcome.moved) {
             // GM-04: not a move; the player gets the invalid-move feedback.
             _haptics.tryEmit(Haptic.REJECT)
-            showToast(R.string.toast_no_move)
+            _ui.update { it.copy(refused = Refused(direction, (it.refused?.count ?: 0) + 1)) }
             return
         }
         _haptics.tryEmit(Haptic.MOVE)
@@ -157,7 +160,7 @@ class GameViewModel(
     }
 
     /** GM-07: the win dialog shows once; playing on can still end the game. */
-    fun keepPlaying() {
+    fun keepGoing() {
         val over = game?.isOver == true
         _ui.update { it.copy(dialog = if (over) GameDialog.GAME_OVER else null) }
         restartHints()
@@ -173,13 +176,13 @@ class GameViewModel(
         restartHints()
     }
 
-    /** AU-02 / PS-03. */
-    fun setVolume(percent: Int) {
-        val volume = GameStore.normalizeVolume(percent)
-        if (volume == _ui.value.volume) return
-        sounds.setVolume(volume)
-        _ui.update { it.copy(volume = volume) }
-        viewModelScope.launch { store.saveVolume(volume) }
+    /** AU-02 / PS-03. Turning it on is heard at once. */
+    fun toggleSound() {
+        val on = !_ui.value.sound
+        sounds.setOn(on)
+        if (on) sounds.play(listOf(Cue(GameSound.MERGE_8, 0)))
+        _ui.update { it.copy(sound = on) }
+        viewModelScope.launch { store.saveSound(on) }
     }
 
     private fun GameUiState.withGame(state: GameState, outcome: MoveOutcome?, newIds: Set<Int>): GameUiState {
@@ -204,6 +207,8 @@ class GameViewModel(
             best = GameEngine.best(best, state.score),
             canUndo = state.canUndo,
             hints = emptyMap(),
+            gained = outcome?.mergedValues?.sum() ?: 0,
+            moves = moves + 1,
         )
     }
 
@@ -228,22 +233,11 @@ class GameViewModel(
         if (_ui.value.hints.isNotEmpty()) _ui.update { it.copy(hints = emptyMap()) }
     }
 
-    private fun showToast(@StringRes message: Int) {
-        toastJob?.cancel()
-        _ui.update { it.copy(toast = Toast(message, System.nanoTime())) }
-        toastJob = viewModelScope.launch {
-            delay(TOAST_MILLIS)
-            _ui.update { it.copy(toast = null) }
-        }
-    }
-
     override fun onCleared() {
         sounds.release()
     }
 
     companion object {
-        private const val TOAST_MILLIS = 1_600L
-
         fun factory(context: Context) = viewModelFactory {
             initializer {
                 val app = context.applicationContext

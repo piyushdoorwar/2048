@@ -2,7 +2,7 @@ package com.piyushdoorwar.twofold.sound
 
 import com.piyushdoorwar.twofold.game.MoveOutcome
 
-/** AU-01: the web game's sound table (`SOUNDS` in scripts.js), as notes. */
+/** AU-01: the sounds of the first web game, as notes. */
 enum class GameSound(val notes: List<Note>) {
     MOVE(tone(280.0, 60, Wave.SINE, 0.3)),
     SPAWN(tone(400.0, 80, Wave.TRIANGLE, 0.25)),

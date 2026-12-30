@@ -112,9 +112,8 @@ object GameEngine {
     /** GM-06: the best score never goes down, including after undo or a new game. */
     fun best(previousBest: Int, score: Int): Int = maxOf(previousBest, score)
 
-    /** GM-10: ask before replacing a game that has any progress. */
-    fun needsNewGameConfirmation(state: GameState): Boolean =
-        state.score > 0 || state.board.tiles.size > 2
+    /** GM-10: ask only when there is a score to lose. */
+    fun needsNewGameConfirmation(state: GameState): Boolean = state.score > 0
 
     /** GM-09: one level of undo; null when there is nothing to undo. */
     fun undo(state: GameState): GameState? =

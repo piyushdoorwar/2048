@@ -22,6 +22,7 @@ async function open(game, { width = 390, height = 844, touch = true, calm = fals
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: calm ? 'reduce' : 'no-preference' });
   await context.route('https://static.cloudflareinsights.com/**', route => route.abort());
   if (game) await context.addInitScript(g => { if (!localStorage.getItem('game')) localStorage.setItem('game', g); }, typeof game === 'string' ? game : JSON.stringify(game));
+  if (game) await context.addInitScript(() => { Math.random = () => .999; }); // new tiles are a 4 in the last free cell
   const page = await context.newPage();
   page.on('pageerror', e => faults.push(e.message));
   await page.goto(site.home);
@@ -74,13 +75,27 @@ test('GM-03, WB-04 keys move the tiles, and quick moves all count', async () => 
   const page = await open(saved([[2, 2, 4, 8], O, O, O]), { touch: false });
   await page.keyboard.press('ArrowLeft'); // 4 4 8
   await page.keyboard.press('KeyA'); // 8 8
-  await page.keyboard.press('ArrowLeft'); // 16
+  await page.keyboard.press('ArrowLeft'); // 16, and the two new 4s make 8
   const board = await rows(page);
   assert.equal(board[0][0], 16);
-  assert.equal(await page.locator('#score').textContent(), '28');
-  assert.equal(await page.locator('#best').textContent(), '28');
+  assert.equal(await page.locator('#score').textContent(), '36');
+  assert.equal(await page.locator('#best').textContent(), '36');
   assert.equal(await page.locator('.tile').count(), JSON.parse(await page.evaluate(() => localStorage.getItem('game'))).tiles.length, 'nothing is left behind');
   await page.context().close();
+});
+
+test('GM-04 a move that cannot be made shows, and changes nothing', async () => {
+  for (const calm of [false, true]) {
+    const page = await open(saved([[2, 4, 0, 0], O, O, O], { score: 12 }), { touch: false, calm });
+    await page.keyboard.press('ArrowLeft');
+    const moving = await page.evaluate(() => document.getAnimations().map(a => a.effect.target.className));
+    assert.deepEqual(moving, calm ? ['board'] : ['face', 'face']);
+    assert.deepEqual((await rows(page))[0], [2, 4, 0, 0]);
+    assert.equal(await page.locator('.tile').count(), 2);
+    assert.ok(await page.locator('#undo').isDisabled());
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0, 'and it is over quickly');
+    await page.context().close();
+  }
 });
 
 test('WB-05 a swipe counts before the finger lifts, once, and the page stays put', async () => {
@@ -131,6 +146,7 @@ test('GM-07, GM-08 winning and losing', async () => {
   await page.getByRole('heading', { name: 'You made 2048!' }).waitFor();
   await shot(page, 'win');
   await page.getByRole('button', { name: 'Keep going' }).tap();
+  await page.locator('dialog[open]').waitFor({ state: 'detached' });
   await drag(page, 0, 160);
   assert.equal(await page.locator('dialog[open]').count(), 0);
   await page.context().close();
@@ -138,7 +154,10 @@ test('GM-07, GM-08 winning and losing', async () => {
   // One gap, and whatever comes there matches nothing.
   const last = await open(saved([[16, 32, 64, 128], [32, 64, 128, 256], [64, 128, 256, 512], [0, 256, 512, 1024]], { score: 900 }));
   await drag(last, -120, 0);
-  await last.getByRole('heading', { name: 'No more moves' }).waitFor();
+  await last.getByRole('heading', { name: 'Game over' }).waitFor();
+  await last.waitForTimeout(1000);
+  assert.deepEqual(await last.locator('#end > *').evaluateAll(all => all.map(x => x.textContent.trim() || x.className)), ['Game over', 'over', 'No more moves', 'New game', 'Look at the board']);
+  assert.deepEqual(await last.locator('.awake, .out').evaluateAll(all => all.map(x => getComputedStyle(x).opacity)), ['0', '1'], 'the sun is out');
   await shot(last, 'over');
   await last.getByRole('button', { name: 'Look at the board' }).tap();
   await last.locator('#undo').tap();

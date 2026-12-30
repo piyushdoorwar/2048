@@ -1,39 +1,54 @@
 package com.piyushdoorwar.twofold.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.piyushdoorwar.twofold.R
 
 private val colors = darkColorScheme(
-    primary = Tokens.Accent,
-    onPrimary = Tokens.Text,
-    secondary = Tokens.Accent2,
-    onSecondary = Tokens.Background,
-    background = Tokens.Background,
-    onBackground = Tokens.Text,
-    surface = Tokens.Panel,
-    onSurface = Tokens.Text,
-    surfaceVariant = Tokens.Panel2,
-    onSurfaceVariant = Tokens.TextSecondary,
-    surfaceContainer = Tokens.Panel,
-    surfaceContainerHigh = Tokens.Panel2,
-    outline = Tokens.Border,
+    primary = Tokens.Paper,
+    onPrimary = Tokens.Ink,
+    background = Tokens.Floor,
+    onBackground = Tokens.Paper,
+    surface = Tokens.Paper,
+    onSurface = Tokens.Ink,
 )
 
-/** DESIGN.md type: wordmark 40 sp, scores 22 sp, labels 11 sp with wide spacing. */
-object TwofoldType {
-    val Wordmark = TextStyle(fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp)
-    val Score = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold)
-    val Label = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
-    val Button = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-    val Body = TextStyle(fontSize = 14.sp)
+/** One variable font file holds every weight. */
+@OptIn(ExperimentalTextApi::class)
+private fun anek(weight: Int) =
+    Font(R.font.anek_latin, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+
+val Anek = FontFamily(anek(500), anek(600), anek(700), anek(800))
+
+/** DESIGN.md type. */
+object GameType {
+    private val base = TextStyle(
+        fontFamily = Anek,
+        fontWeight = FontWeight.Medium,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+    val Wordmark = base.copy(fontSize = 50.sp, lineHeight = 52.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.03).em)
+    val Score = base.copy(fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+    val Label = base.copy(fontSize = 13.sp, lineHeight = 16.sp)
+    val Button = base.copy(fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+    val Body = base.copy(fontSize = 16.sp, lineHeight = 22.sp)
+    val Small = base.copy(fontSize = 14.sp, lineHeight = 20.sp)
+    val Title = base.copy(fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
+    val Choice = base.copy(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
+    val Number = base.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.03).em)
 }
 
 @Composable
-fun TwofoldTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, typography = Typography(), content = content)
+fun GameTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = colors, content = content)
 }

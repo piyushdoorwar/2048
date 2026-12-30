@@ -1,5 +1,5 @@
-# RL-03: a pushed vMAJOR.MINOR.PATCH tag on main builds the signed upload bundle for Play.
-# Nothing is uploaded to Play from here; you upload the AAB in Play Console.
+# RL-03: a pushed vMAJOR.MINOR.PATCH tag on main builds the signed app and publishes a GitHub
+# release with the APK to install and the AAB for Play. Nothing is uploaded to Play from here.
 name: Release
 run-name: Release ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 on:
@@ -67,7 +67,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   android:
-    name: Build and sign the upload bundle
+    name: Build and sign the app
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -99,29 +99,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: true
-      - name: Decode the upload keystore
+      - name: Decode the keystore
         run: |
           echo "$TWOFOLD_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "TWOFOLD_UPLOAD_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-      - name: Test and build the signed bundle
+      - name: Test and build the signed app
         working-directory: android
-        run: ./gradlew --no-daemon --console=plain :game:test :app:lintDebug :app:assembleDebug :app:bundleRelease
+        run: ./gradlew --no-daemon --console=plain :game:test :app:lintDebug :app:assembleRelease :app:bundleRelease
       - name: App checks (NF-01, NF-02, NF-04, NF-05)
         run: |
           python3 scripts/check_apk.py \
-            --apk android/app/build/outputs/apk/debug/app-debug.apk \
+            --apk android/app/build/outputs/apk/release/app-release.apk \
             --aab android/app/build/outputs/bundle/release/app-release.aab
-      - name: Verify the signature and collect files
+      - name: Verify the signatures and collect files
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/bundle/release/app-release.aab "dist/twofold-$TWOFOLD_VERSION.aab"
-          gzip -9 -c android/app/build/outputs/mapping/release/mapping.txt > "dist/twofold-$TWOFOLD_VERSION-mapping.txt.gz"
-          jarsigner -verify "dist/twofold-$TWOFOLD_VERSION.aab" > "$RUNNER_TEMP/aab-signature.log"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/2048-$TWOFOLD_VERSION.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/2048-$TWOFOLD_VERSION.apk"
+          gzip -9 -c android/app/build/outputs/mapping/release/mapping.txt > "dist/2048-$TWOFOLD_VERSION-mapping.txt.gz"
+          jarsigner -verify "dist/2048-$TWOFOLD_VERSION.aab" > "$RUNNER_TEMP/aab-signature.log"
           grep -Fx "jar verified." "$RUNNER_TEMP/aab-signature.log"
-          (cd dist && sha256sum twofold-* > SHA256SUMS && cat SHA256SUMS)
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "dist/2048-$TWOFOLD_VERSION.apk"
+          (cd dist && sha256sum 2048-* > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v7
         with:
-          name: twofold-play-upload
+          name: app-release
           path: dist/
           if-no-files-found: error
           retention-days: 30
@@ -130,7 +132,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
   publish:
-    name: Draft GitHub release
+    name: Publish the GitHub release
     needs: [prepare, android]
     runs-on: ubuntu-latest
     permissions:
@@ -141,10 +143,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: twofold-play-upload
+          name: app-release
           path: dist
-      # A draft stays private to repo collaborators; publishing it is your call.
-      - name: Create or update the draft release
+      # It stays a draft until every file is there, so nobody sees half a release.
+      - name: Create the release and publish it
         run: |
           state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | .draft")
@@ -154,7 +156,7 @@ jobs:
           fi
           if [[ -z $state ]]; then
             options=(--draft --verify-tag --generate-notes)
-            if [[ $RELEASE_TAG == v0.* ]]; then options+=(--prerelease); fi
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${options[@]}"
           fi
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber dist/*
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false

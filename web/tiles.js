@@ -29,6 +29,12 @@ const BEYOND = ['#FFFFFF', '#DC4B34', '#14161F', c => star(16, 56, 43, c) + corn
 
 export const kind = value => KINDS[value] ?? BEYOND;
 
+/** UI-09: the sun with a face. Both moods are drawn, and the styles show the right one. */
+export function sun() {
+  return `<svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><g class="rays">${star(12, 49, 38, 'currentColor')}</g><circle class="face" cx="50" cy="50" r="35"/>
+<g class="awake"><path d="M40 36v13M60 36v13M36 59q14 15 28 0"/></g><g class="out"><path d="m34 37 11 11m0-11L34 48M55 37l11 11m0-11L55 48M39 65q11-9 22 0"/></g></svg>`;
+}
+
 /** The tile as a drawing, without its number. The middle is kept plain so the number is easy to read. */
 export function art(value) {
   const [base, pattern, , draw] = kind(value);
