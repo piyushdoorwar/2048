@@ -13,15 +13,16 @@ Status: Approved (2026-12-14)
   WebView reference, target SDK at least 36, AAB under 10 MB). The debug APK is uploaded as
   an artifact for sideloading.
 - **RL-03** The release workflow runs on a pushed `v*.*.*` tag. It refuses a tag that is not
-  on `main` or is older than the newest published release, runs every CI check, builds the
-  AAB signed with the upload key, verifies the signature, and uploads the AAB, the R8 mapping
-  file and `SHA256SUMS` as a workflow artifact and to a draft GitHub release.
+  on `main` or is older than the newest published release, runs every CI check, builds and signs
+  the APK and the AAB, verifies both signatures, and publishes a GitHub release with the APK to install
+  on a phone (`2048-X.Y.Z.apk`), the AAB for Play, the R8 mapping file and `SHA256SUMS`.
 - **RL-04** Signing material exists only in GitHub Actions secrets:
   `TWOFOLD_UPLOAD_KEYSTORE_BASE64`, `TWOFOLD_UPLOAD_KEYSTORE_PASSWORD`,
   `TWOFOLD_UPLOAD_KEY_ALIAS`, `TWOFOLD_UPLOAD_KEY_PASSWORD`. The keystore is never in the
   repo. `scripts/create_upload_keystore.sh` creates it outside the repo and sets the secrets.
-- **RL-05** Play App Signing holds the app signing key. This repo only ever has the upload
-  key, which Play can reset if it is lost.
+- **RL-05** The same key signs the APK and the AAB. A phone accepts an update only when the key is the
+  same, so losing it would mean uninstalling the app to update it. If the app goes to Play, give
+  Play App Signing this key, so that both kinds of install can update each other.
 - **RL-06** `scripts/public_guard.py` blocks keystores, build output, secrets and unapproved
   binaries. It runs as a pre-commit hook (`git config core.hooksPath .githooks`) and in CI.
 - **RL-07** Dependabot proposes Gradle (`/android`) and GitHub Actions updates weekly,

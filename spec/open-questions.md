@@ -1,6 +1,7 @@
 # Open questions
 
-- **Q-01 App name and package id.** Working choice: "Twofold", `com.piyushdoorwar.twofold`.
+- **Q-01 App name and package id for Play.** The app is called 2048 while it ships only from GitHub
+  (D-12). For Play the choice was "Twofold", `com.piyushdoorwar.twofold`.
   The package id is permanent once the first AAB is uploaded to Play. To change, edit
   `applicationId` and `namespace` in `android/app/build.gradle.kts`, `app_name` in
   `strings.xml`, the listing and the privacy page. Waiting on Piyush.

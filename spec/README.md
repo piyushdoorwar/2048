@@ -1,6 +1,6 @@
 # Twofold specification
 
-Twofold is the native Android version of this repo's 2048-style web game. It is built
+The Android app (package name Twofold) is the native version of this repo's web game. It is built
 spec-first (SDD) with the BMAD method. This folder is the source of truth for what the app
 does. Code follows the spec, never the other way round.
 

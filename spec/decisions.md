@@ -47,3 +47,12 @@ did not work offline. Hosting stays on GitHub Pages: there is no server to run, 
 subdomains use it, and it answered from Mumbai in 0.03 s against 0.55 s for a Cloudflare Worker on
 the same connection. The best score of the old address stays behind, because browsers keep each
 address's data apart.
+
+## D-12 The app looks like the web game, and ships from GitHub (2026-12-30)
+Piyush wants the Android app to match the web game, still built from its own native components
+(D-01 stands), and an installable package attached to every tagged release. Play is not planned
+for now. So the app takes the shared look, is called 2048 like the web game, and each release
+publishes a signed APK. The package id stays `com.piyushdoorwar.twofold`. If it does go to Play,
+D-03 applies again and the listing needs a name of its own. The volume slider becomes an on and off
+button, because phones already have volume keys, and the status line goes, because the sound and the
+vibration already say that a move was refused.
